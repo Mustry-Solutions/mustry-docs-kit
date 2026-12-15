@@ -17,7 +17,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "0.4.5",
+    "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/mdx": "8.1.6",
     "@astrojs/starlight": "0.42.7",
     "@puppeteer/browsers": "3.3.0",
