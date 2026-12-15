@@ -10,7 +10,7 @@ import { build as astroBuild, dev as astroDev } from 'astro';
 
 import { assemble, generate, pack } from '../lib/assemble.mjs';
 import { checkLinks } from '../lib/check-links.mjs';
-import { readManual, readSite } from '../lib/config.mjs';
+import { fileName, readManual, readSite } from '../lib/config.mjs';
 
 const USAGE = `Usage: mustry-docs <command> [options]
 
@@ -81,7 +81,7 @@ try {
 		const out = join(dir, 'dist-pack');
 		mkdirSync(out, { recursive: true });
 		for (const m of manuals) {
-			const file = join(out, `${m.title.replace(/\s+/g, '-')}-Manual-Pages.tar.gz`);
+			const file = join(out, `${fileName(m.title)}-Manual-Pages.tar.gz`);
 			pack(m, site.repo, file);
 			console.log(`mustry-docs: ${file}`);
 		}

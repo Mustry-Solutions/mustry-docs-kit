@@ -38,7 +38,10 @@ test('root-relative links get the manual prefix, code does not', () => {
 		'<a href="/guide/">html</a>',
 		'```md',
 		'[in a fence](/fenced/)',
+		'```js',
+		'[still in the fence](/fenced/)',
 		'```',
+		`<img src="/shot.png"> and <a href='/guide/'>single</a>`,
 	].join('\n');
 	assert.equal(
 		rewriteLinks(text, '/secrets/'),
@@ -49,8 +52,16 @@ test('root-relative links get the manual prefix, code does not', () => {
 			'<a href="/secrets/guide/">html</a>',
 			'```md',
 			'[in a fence](/fenced/)',
+			'```js',
+			'[still in the fence](/fenced/)',
 			'```',
+			`<img src="/secrets/shot.png"> and <a href='/secrets/guide/'>single</a>`,
 		].join('\n'),
+	);
+	// Frontmatter links, such as a splash page's buttons, get the prefix too.
+	assert.equal(
+		rewriteLinks('---\ntitle: x\nhero:\n  actions:\n    - text: Go\n      link: /install/\n---\n\nBody', '/secrets/'),
+		'---\ntitle: x\nhero:\n  actions:\n    - text: Go\n      link: /secrets/install/\n---\n\nBody',
 	);
 	assert.equal(rewriteLinks(text, '/'), text);
 });
@@ -105,13 +116,18 @@ test('packed manuals build into one site with its own look', () => {
 		writeFileSync(
 			config,
 			readFileSync(config, 'utf8')
-				.replace("'Fixture Module'", `'${name} module'`)
+				.replace("'Fixture Module'", name === 'beta' ? `'${name} "quoted" module'` : `'${name} module'`)
 				.replace("description:", "repo: 'https://github.com/example/modules',\n\teditBranch: 'main',\n\tdescription:"),
 		);
+		// A page saved with Windows line endings still gets its "Edit page" link.
+		writeFileSync(join(dir, 'crlf.md'), '---\r\ntitle: CRLF\r\n---\r\n\r\nText.\r\n');
+		// A generated page is not in git, so it has no page to edit there.
+		writeFileSync(join(dir, '.gitignore'), 'generated.md\n');
+		writeFileSync(join(dir, 'generated.md'), '---\ntitle: Generated\n---\n\nFrom code.\n');
 		git(repo, 'add', '.');
 		git(repo, 'commit', '-q', '-m', name);
 		run(dir, 'pack', '--version', `${name}/v${version}`);
-		packs[name] = join(dir, 'dist-pack', `${name}-module-Manual-Pages.tar.gz`);
+		packs[name] = join(dir, 'dist-pack', name === 'beta' ? 'beta-quoted-module-Manual-Pages.tar.gz' : `${name}-module-Manual-Pages.tar.gz`);
 		assert.ok(existsSync(packs[name]), packs[name]);
 	}
 
@@ -125,7 +141,7 @@ test('packed manuals build into one site with its own look', () => {
 	writeFileSync(
 		join(site, 'site.config.mjs'),
 		`export default {
-	site: 'https://example.invalid/docs/',
+	site: 'https://example.invalid/docs',
 	title: 'Docs',
 	customCss: ['./look.css'],
 	components: { Header: './Header.astro' },
@@ -150,7 +166,17 @@ test('packed manuals build into one site with its own look', () => {
 	assert.match(install, /href="https:\/\/github\.com\/example\/modules\/edit\/main\/modules\/beta\/docs\/manual\/install\.md"/);
 	assert.match(readFileSync(join(site, 'dist', 'beta', 'index.html'), 'utf8'), /href="\/docs\/beta\/install\/"/);
 	assert.ok(existsSync(join(site, 'dist', 'robots-site.txt')), 'the site\'s public files are served');
+	assert.match(readFileSync(join(site, 'dist', 'beta', 'crlf', 'index.html'), 'utf8'), /\/edit\/main\/modules\/beta\/docs\/manual\/crlf\.md"/);
+	assert.doesNotMatch(readFileSync(join(site, 'dist', 'beta', 'generated', 'index.html'), 'utf8'), /\/edit\/main\//);
+	const home = readFileSync(join(site, 'dist', 'index.html'), 'utf8');
+	assert.match(home, /href="\/docs\/beta\/"/, 'the cards link under the base path');
+	assert.match(home, /beta &quot;quoted&quot; module|beta "quoted" module/);
 	// The site's styles found their font next to them (small files are inlined).
 	assert.match(install, /font-family:Test Font;src:url\(data:font\/woff2;base64,/);
 	assert.ok(existsSync(join(site, 'dist', 'index.html')), 'the site has a home page');
+
+	// A site's own index page replaces the cards.
+	writeFileSync(join(site, 'index.md'), '---\ntitle: Our docs\n---\n\nWelcome to [alpha](/alpha/).\n');
+	run(site, 'build');
+	assert.match(readFileSync(join(site, 'dist', 'index.html'), 'utf8'), /Welcome to <a href="\/docs\/alpha\/">alpha<\/a>/);
 });
