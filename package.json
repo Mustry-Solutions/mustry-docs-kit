@@ -21,7 +21,7 @@
     "@astrojs/mdx": "8.1.6",
     "@astrojs/starlight": "0.42.7",
     "@puppeteer/browsers": "3.3.0",
-    "astro": "7.4.2",
+    "astro": "7.4.14",
     "pdf-lib": "1.17.1",
     "puppeteer-core": "25.19.0",
     "sharp": "0.35.5"
