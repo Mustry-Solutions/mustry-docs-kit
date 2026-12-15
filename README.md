@@ -49,8 +49,8 @@ Pages are Markdown or MDX with Starlight's frontmatter. Some rules:
   site's base path and, in a site of several manuals, the manual's folder. That goes for Markdown
   links, `href` and `src` attributes, sidebar `link`s and `link:` in frontmatter. A link to another
   manual of the same site needs its full `https://` address, which the link check does not follow.
-- `cover/` and `print/` are the kit's own pages for the PDF: no manual or page folder may use
-  those names.
+- `cover/`, `print/` and `pagefind/` are the kit's own: no manual slug and no top-level page
+  folder may use those names.
 - Files whose name starts with `_` are not pages. Use them for parts that an MDX page imports.
 - `pdf: false` in a page's frontmatter keeps it out of the PDF, such as a changelog. Splash pages
   and the 404 page are never in it. The PDF follows the sidebar's order.
@@ -74,7 +74,7 @@ export default {
 ```
 
 The site gets a home page with a card per manual, unless the folder has its own `index.md` or
-`index.mdx`. A
+`index.mdx`. That page is copied on its own, so it cannot import files next to it. A
 `public/` folder next to `site.config.mjs` is served at the site's root; a manual's own `public/`
 is served under its path. A manual's `404` page is left out: the site's serves them all.
 
