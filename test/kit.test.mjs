@@ -65,6 +65,10 @@ test('root-relative links get the manual prefix, code does not', () => {
 		'---\nbanner:\n  content: New <a href="/secrets/changelog/">changes</a>\n---\n',
 	);
 	assert.equal(
+		rewriteLinks('---\nbanner:\n  content: "New <a href=\\"/changelog/\\">changes</a>"\n---\n', '/secrets/'),
+		'---\nbanner:\n  content: "New <a href=\\"/secrets/changelog/\\">changes</a>"\n---\n',
+	);
+	assert.equal(
 		rewriteLinks('---\ntitle: x\nhero:\n  actions:\n    - text: Go\n      link: /install/\n---\n\nBody', '/secrets/'),
 		'---\ntitle: x\nhero:\n  actions:\n    - text: Go\n      link: /secrets/install/\n---\n\nBody',
 	);
@@ -75,6 +79,7 @@ test('a title becomes a file name without folders or empty names', () => {
 	assert.equal(fileName('Store / Forward'), 'Store-Forward');
 	assert.equal(fileName('Gestion Énergie'), 'Gestion-Énergie');
 	assert.equal(fileName('Модуль'), 'Модуль');
+	assert.equal(fileName('Gestion E\u0301nergie'), 'Gestion-E\u0301nergie');
 	assert.equal(fileName('///'), 'Manual');
 });
 
