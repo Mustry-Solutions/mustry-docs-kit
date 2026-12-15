@@ -1,6 +1,6 @@
 {
   "name": "mustry-docs-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Builds a Mustry-branded documentation site (Astro Starlight) and a matching PDF from a folder of Markdown pages.",
   "license": "Apache-2.0",
   "type": "module",

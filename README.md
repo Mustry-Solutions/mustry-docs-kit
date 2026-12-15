@@ -37,7 +37,7 @@ export default {
 	editBranch: 'main', // "Edit page" links to this branch (leave out for a private repository)
 	sidebar: [{ label: 'Start here', items: ['index', 'install'] }], // leave out to list every page
 	generate: './generate.mjs', // a script that writes pages from code before each build (optional)
-	customCss: ['./styles.css'], // styles of this manual only (optional)
+	customCss: ['./styles.css'], // extra styles (optional); in a site of several manuals they apply to the whole site
 	head: [], // extra <head> tags, as Starlight's `head` option (optional)
 	pdf: { eyebrow: 'Ignition 8.3+ module', subtitle: 'User Manual' }, // the PDF's cover
 };
@@ -46,7 +46,11 @@ export default {
 Pages are Markdown or MDX with Starlight's frontmatter. Some rules:
 
 - A link to another page starts at the manual's root: `[Install](/install/)`. The kit adds the
-  site's base path and, in a site of several manuals, the manual's folder.
+  site's base path and, in a site of several manuals, the manual's folder. That goes for Markdown
+  links, `href` and `src` attributes, sidebar `link`s and `link:` in frontmatter. A link to another
+  manual of the same site needs its full `https://` address, which the link check does not follow.
+- `cover/`, `print/` and `pagefind/` are the kit's own: no manual slug and no top-level page
+  folder may use those names.
 - Files whose name starts with `_` are not pages. Use them for parts that an MDX page imports.
 - `pdf: false` in a page's frontmatter keeps it out of the PDF, such as a changelog. Splash pages
   and the 404 page are never in it. The PDF follows the sidebar's order.
@@ -69,7 +73,8 @@ export default {
 };
 ```
 
-The site gets a home page with a card per manual, unless the folder has its own `index.md`. A
+The site gets a home page with a card per manual, unless the folder has its own `index.md` or
+`index.mdx`. That page is copied on its own, so it cannot import files next to it. A
 `public/` folder next to `site.config.mjs` is served at the site's root; a manual's own `public/`
 is served under its path. A manual's `404` page is left out: the site's serves them all.
 
@@ -85,7 +90,8 @@ archive, and mustrysolutions.com builds its `/docs/` from the latest ones.
 
 Run them in the docs folder, after `npm ci`.
 
-- `npx mustry-docs dev` serves the site on localhost and reloads it after every change.
+- `npx mustry-docs dev` serves the site on localhost and reloads it after a page changes. After a
+  change to a config file, a `generate` script or `public/`, start it again.
 - `npx mustry-docs build` builds the site into `dist/` and checks every internal link, image and
   anchor. A broken one fails the build. Links outside the site's base path are left alone.
 - `--pdf` also prints each manual to `dist-pdf/<title>-User-Manual.pdf`.
@@ -111,7 +117,7 @@ jobs:
     uses: Mustry-Solutions/mustry-docs-kit/.github/workflows/build.yml@<commit> # v0.1.0
     with:
       directory: docs/manual
-      version: ${{ github.ref_name }}
+      version: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
       pack: true
   release:
     needs: manual
