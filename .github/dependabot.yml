@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Every bump waits two weeks after its release, the rule for the PDF
+  # toolchain. Chrome is pinned in lib/pdf.mjs and bumped by hand with
+  # puppeteer-core.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14

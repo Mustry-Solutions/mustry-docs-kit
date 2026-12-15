@@ -1,0 +1,99 @@
+name: Build docs
+
+# Reusable: builds a docs folder's site and PDFs with the mustry-docs-kit
+# version in that folder's package-lock.json, which also checks every link.
+# It holds no secrets and gets a read-only token, so the npm packages and
+# Chrome it runs cannot touch anything else. It uploads the PDFs as the
+# artifact `docs-pdf` and, with `pack: true`, each manual's pages as the
+# artifact `docs-pages`, for a release to attach. Pin it by commit, at the
+# same tag as the kit in package-lock.json:
+#
+#   uses: Mustry-Solutions/mustry-docs-kit/.github/workflows/build.yml@<commit> # v0.1.0
+
+on:
+  workflow_call:
+    inputs:
+      directory:
+        description: The docs folder, with package.json and the config file.
+        type: string
+        required: true
+      ref:
+        description: The git ref to build. Empty builds the ref that started the caller.
+        type: string
+        default: ""
+      version:
+        description: The version on the PDFs' cover and footer.
+        type: string
+        default: ""
+      only:
+        description: In a site of several manuals, build only this one.
+        type: string
+        default: ""
+      pdf:
+        description: Print the PDFs.
+        type: boolean
+        default: true
+      pack:
+        description: Pack each manual's pages for a site elsewhere to build.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ inputs.directory }}/package-lock.json
+
+      - name: Install
+        working-directory: ${{ inputs.directory }}
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        working-directory: ${{ inputs.directory }}
+        # Inputs reach the command as environment variables, never pasted
+        # into the script.
+        env:
+          VERSION: ${{ inputs.version }}
+          ONLY: ${{ inputs.only }}
+          PDF: ${{ inputs.pdf }}
+          PACK: ${{ inputs.pack }}
+        run: |
+          opts=()
+          [[ -n $VERSION ]] && opts+=(--version "$VERSION")
+          [[ -n $ONLY ]] && opts+=(--only "$ONLY")
+          build=(build)
+          [[ $PDF == true ]] && build+=(--pdf)
+          npx --no-install mustry-docs "${build[@]}" "${opts[@]}"
+          if [[ $PACK == true ]]; then
+            npx --no-install mustry-docs pack "${opts[@]}"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: inputs.pdf
+        with:
+          name: docs-pdf
+          path: ${{ inputs.directory }}/dist-pdf/*.pdf
+          if-no-files-found: error
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v7
+        if: inputs.pack
+        with:
+          name: docs-pages
+          path: ${{ inputs.directory }}/dist-pack/*.tar.gz
+          if-no-files-found: error
+          retention-days: 30

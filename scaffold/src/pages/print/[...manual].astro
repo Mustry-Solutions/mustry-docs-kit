@@ -1,0 +1,39 @@
+---
+// Written by mustry-docs-kit. All pages of one manual on one page, which the
+// mustry-docs command prints to the PDF. Removed from the site afterwards.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection, render } from 'astro:content';
+
+import kit from '../../../kit.json';
+import { ordered } from '../../lib/order.mjs';
+
+export function getStaticPaths() {
+	return kit.manuals.map((manual) => ({ params: { manual: manual.slug || undefined }, props: { manual } }));
+}
+
+const { manual } = Astro.props;
+const pages = ordered(await getCollection('docs'), manual);
+const rendered = await Promise.all(pages.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
+const anchor = (id) => `p-${id.replace(/[^a-z0-9]+/gi, '-')}`;
+const url = (id) => `${kit.base}${id === 'index' ? '' : `${id}/`}`;
+---
+
+<StarlightPage
+	frontmatter={{ title: `${manual.title} ${manual.pdf.subtitle}`, template: 'splash', pagefind: false }}
+	hasSidebar={false}
+>
+	<div class="mdk-print">
+		<nav class="mdk-contents">
+			<h2>Contents</h2>
+			<ol>{pages.map((e) => <li><a href={`#${anchor(e.id)}`}>{e.data.title}</a></li>)}</ol>
+		</nav>
+		{
+			rendered.map(({ entry, Content }) => (
+				<section class="mdk-page" id={anchor(entry.id)} data-url={url(entry.id)}>
+					<h1>{entry.data.title}</h1>
+					<Content />
+				</section>
+			))
+		}
+	</div>
+</StarlightPage>

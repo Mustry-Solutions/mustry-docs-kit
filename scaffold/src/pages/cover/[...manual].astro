@@ -1,0 +1,41 @@
+---
+// Written by mustry-docs-kit. The PDF's cover page. Removed from the site
+// after the PDF is printed.
+import { Image } from 'astro:assets';
+
+import '../../site-css.mjs';
+import '../../theme/cover.css';
+import logo from '../../theme/mustry-logo-light.png';
+import kit from '../../../kit.json';
+
+export function getStaticPaths() {
+	return kit.manuals.map((manual) => ({ params: { manual: manual.slug || undefined }, props: { manual } }));
+}
+
+const { manual } = Astro.props;
+const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex" />
+		<title>{manual.title} {manual.pdf.subtitle}</title>
+	</head>
+	<body>
+		<div class="cover">
+			<div class="cover-inner">
+				<Image class="cover-logo" src={logo} alt="Mustry Solutions" format="png" />
+				{manual.pdf.eyebrow && <div class="cover-eyebrow">{manual.pdf.eyebrow}</div>}
+				<h1 class="cover-title">{manual.title}</h1>
+				<div class="cover-subtitle">{manual.pdf.subtitle}</div>
+			</div>
+			<div class="cover-footer">
+				<div class="cover-company">Mustry Solutions</div>
+				<div class="cover-date">{date}</div>
+				{manual.version && <div class="cover-version">Version {manual.version}</div>}
+			</div>
+		</div>
+	</body>
+</html>

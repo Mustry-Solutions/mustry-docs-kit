@@ -1,0 +1,115 @@
+/* The PDF's cover: a navy A4 page edge to edge. */
+@page {
+	size: A4;
+	margin: 0;
+}
+
+html,
+body {
+	margin: 0;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+}
+
+.cover {
+	position: relative;
+	box-sizing: border-box;
+	width: 210mm;
+	height: 297mm;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	text-align: center;
+	background: #10172a;
+	color: #fff;
+}
+
+.cover::before {
+	content: '';
+	position: absolute;
+	top: -70mm;
+	right: -70mm;
+	width: 150mm;
+	height: 150mm;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(41, 94, 246, 0.55) 0%, rgba(41, 94, 246, 0) 70%);
+}
+
+.cover::after {
+	content: '';
+	position: absolute;
+	bottom: -60mm;
+	left: -60mm;
+	width: 130mm;
+	height: 130mm;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(150, 176, 251, 0.3) 0%, rgba(150, 176, 251, 0) 70%);
+}
+
+.cover-inner {
+	position: relative;
+	z-index: 1;
+	padding: 0 20mm;
+}
+
+.cover-logo {
+	width: 74mm;
+	height: auto;
+	margin-bottom: 20mm;
+}
+
+.cover-eyebrow {
+	font-family: 'Visby', sans-serif;
+	font-weight: 800;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	font-size: 10pt;
+	color: #96b0fb;
+	margin-bottom: 6mm;
+}
+
+.cover-title {
+	font-family: 'Visby', sans-serif;
+	font-weight: 800;
+	font-size: 34pt;
+	line-height: 1.05;
+	margin: 0;
+}
+
+.cover-subtitle {
+	font-family: 'Baton Turbo', sans-serif;
+	font-size: 15pt;
+	color: #c9d5f7;
+	margin-top: 5mm;
+}
+
+.cover-footer {
+	position: absolute;
+	bottom: 20mm;
+	left: 0;
+	right: 0;
+	z-index: 1;
+}
+
+.cover-company {
+	font-family: 'Visby', sans-serif;
+	font-weight: 800;
+	font-size: 12pt;
+	letter-spacing: 0.03em;
+}
+
+.cover-date {
+	font-family: 'Baton Turbo', sans-serif;
+	font-size: 10.5pt;
+	color: #96b0fb;
+	margin-top: 2mm;
+}
+
+.cover-version {
+	font-family: 'Baton Turbo', sans-serif;
+	font-size: 9pt;
+	color: #7f8bab;
+	margin-top: 1mm;
+}
